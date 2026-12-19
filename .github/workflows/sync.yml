@@ -1,0 +1,38 @@
+name: Sync MO
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: sync-mo
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'aaokok/vera20k-MO' && github.ref == 'refs/heads/automation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward the mo branch without executing upstream code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          [[ "$(gh api "$repo" --jq .parent.full_name)" == 928274/vera20k-MO ]]
+          before=$(gh api "$repo/branches/mo" --jq .commit.sha)
+          target=$(gh api repos/928274/vera20k-MO/branches/mo --jq .commit.sha)
+          if [[ "$before" != "$target" ]]; then
+            relation=$(gh api "$repo/compare/$before...928274:mo" --jq .status)
+            if [[ "$relation" != ahead ]]; then
+              echo "::error::Fork has local commits or diverged. Refusing to overwrite mo."
+              exit 1
+            fi
+          fi
+          gh api -X POST "$repo/merge-upstream" -f branch=mo --jq .message
+          after=$(gh api "$repo/branches/mo" --jq .commit.sha)
+          echo "928274:mo $target / aaokok:mo $before → $after" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$after" == "$target" ]]
