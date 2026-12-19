@@ -8,6 +8,6 @@
 git clone --branch mo --single-branch https://github.com/aaokok/vera20k-MO.git
 ```
 
-默认分支 `automation` 只运行同步任务，每天 UTC 19:17 检查一次，也可在 Actions 手动运行 Sync MO。同步使用 GitHub 的 merge-upstream 接口，检测到本地分叉会停止。请将个人改动保存在其他分支。
+默认分支 `automation` 只运行同步任务，每周一北京时间 03:17（周日 UTC 19:17）检查一次，也可在 Actions 手动运行 Sync MO。同步使用 GitHub 的 merge-upstream 接口，检测到本地分叉会停止。请将个人改动保存在其他分支。
 
 编译和打包由 [mo-dual-launcher](https://github.com/aaokok/mo-dual-launcher/actions/workflows/build.yml) 在单独的只读任务中完成。三个补丁仅应用于临时构建目录。

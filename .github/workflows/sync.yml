@@ -1,7 +1,7 @@
 name: Sync MO
 on:
   schedule:
-    - cron: '17 19 * * *'
+    - cron: '17 19 * * 0' # Monday 03:17 in China
   workflow_dispatch:
 
 permissions:
